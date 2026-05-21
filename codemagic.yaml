@@ -1,0 +1,31 @@
+workflows:
+  flutter-ios-unsigned:
+    name: Flutter Unsigned IPA Build
+    instance_type: mac_mini_m1
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Setup Full Flutter Project
+        script: |
+          mkdir temp_build
+          cd temp_build
+          flutter create --org com.techquotes --project-name tech_quotes .
+          rm lib/main.dart
+          cp ../main.dart lib/main.dart
+      - name: Get Flutter dependencies
+        script: |
+          cd temp_build
+          flutter pub get
+      - name: Build iOS App
+        script: |
+          cd temp_build
+          flutter build ios --release --no-codesign
+      - name: Create Payload Folder for IPA
+        script: |
+          cd temp_build
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r ../app.ipa Payload
+    artifacts:
+      - app.ipa
